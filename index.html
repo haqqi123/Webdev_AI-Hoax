@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROOFCHAIN – AI-Assisted Smart Verification Platform</title>
+  <style>
+    :root {
+      --primary: #2563EB;
+      --success: #22C55E;
+      --danger: #EF4444;
+      --background: #F8FAFC;
+      --text: #0F172A;
+      --card: #ffffff;
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, rgba(37, 99, 235, 0.08), transparent 32%), var(--background);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: min(1080px, 100%);
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2.5rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .container:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.12);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 0.5rem;
+      color: var(--primary);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 3.2vw, 3.4rem);
+      letter-spacing: -0.04em;
+    }
+
+    p.subtitle {
+      margin: 1rem auto 0;
+      max-width: 720px;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: #475569;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 1.8rem;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.05);
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      margin-bottom: 1.75rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      padding: 1.25rem;
+      font-size: 1rem;
+      line-height: 1.7;
+      resize: vertical;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      font-family: inherit;
+      color: var(--text);
+      background: #f8fafc;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+      background: #ffffff;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.25rem;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      font-weight: 700;
+      padding: 0.95rem 1.8rem;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.12);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .result-wrapper {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      will-change: opacity, transform;
+    }
+
+    .result-wrapper.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .result-card {
+      border-radius: 20px;
+      padding: 1.5rem;
+      color: white;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .result-card h2 {
+      margin: 0;
+      font-size: 1.4rem;
+      line-height: 1.3;
+    }
+
+    .result-card p {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .result-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .result-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem 1rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.95rem;
+    }
+
+    .progress-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      height: 14px;
+      margin-top: 1rem;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.8s ease;
+    }
+
+    .error-message {
+      margin-top: 1rem;
+      padding: 1rem 1.15rem;
+      border-radius: 14px;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      display: none;
+    }
+
+    .help-text {
+      margin-top: 1rem;
+      color: #64748b;
+      font-size: 0.96rem;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 640px) {
+      .actions {
+        justify-content: stretch;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container" role="main">
+    <header>
+      <div class="eyebrow">PROOFCHAIN</div>
+      <h1>Platform Verifikasi Informasi Berbasis AI</h1>
+      <p class="subtitle">Gunakan PROOFCHAIN untuk memeriksa klaim, artikel, atau informasi yang meragukan secara cepat dan jelas dengan bantuan AI.</p>
+    </header>
+
+    <section class="card">
+      <label for="inputText" class="status">Masukkan teks berita atau informasi yang ingin diperiksa</label>
+      <textarea id="inputText" placeholder="Masukkan teks atau berita yang ingin diperiksa..." aria-label="Masukkan teks atau berita yang ingin diperiksa"></textarea>
+
+      <div class="actions">
+        <span id="loadingState" class="status" style="display:none;">🔄 Sedang menganalisis...</span>
+        <button id="checkBtn" class="btn-primary">Cek Sekarang</button>
+      </div>
+
+      <div id="errorMessage" class="error-message">Terjadi kesalahan, silakan coba lagi.</div>
+      <p class="help-text">Hasil akan ditampilkan langsung tanpa memuat ulang halaman. Setelah dicek, hasil tersimpan secara otomatis di sistem verifikasi.</p>
+    </section>
+
+    <section id="resultSection" class="result-wrapper" aria-live="polite"></section>
+
+    <section class="actions" style="margin-top: 0;">
+      <button id="resetBtn" class="btn-secondary">Cek Informasi Lain</button>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/supabase.min.js"></script>
+  <script>
+    const aiApiUrl = "https://YOUR_AI_API_URL/predict";
+    const supabaseUrl = "YOUR_SUPABASE_URL";
+    const supabaseAnonKey = "YOUR_SUPABASE_ANON_KEY";
+
+    const supabase = supabase.createClient(supabaseUrl, supabaseAnonKey);
+    const inputText = document.getElementById("inputText");
+    const checkBtn = document.getElementById("checkBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const loadingState = document.getElementById("loadingState");
+    const resultSection = document.getElementById("resultSection");
+    const errorMessage = document.getElementById("errorMessage");
+
+    function setLoading(active) {
+      checkBtn.disabled = active;
+      resetBtn.disabled = active;
+      inputText.disabled = active;
+      loadingState.style.display = active ? "inline-flex" : "none";
+      if (active) {
+        loadingState.textContent = "🔄 Sedang menganalisis...";
+      }
+    }
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.style.display = "block";
+    }
+
+    function hideError() {
+      errorMessage.style.display = "none";
+    }
+
+    function createResultCard(prediction, confidence) {
+      const isHoax = prediction === "HOAX";
+      const card = document.createElement("article");
+      card.className = "result-card";
+      card.style.background = isHoax ? "linear-gradient(135deg, #f87171, #dc2626)" : "linear-gradient(135deg, #4ade80, #16a34a)";
+
+      const title = document.createElement("h2");
+      title.textContent = isHoax ? "⚠️ Informasi Terindikasi Hoaks" : "✅ Informasi Terverifikasi";
+
+      const description = document.createElement("p");
+      description.textContent = isHoax
+        ? "AI mendeteksi bahwa informasi ini kemungkinan besar tidak benar. Mohon periksa sumber dan fakta kembali."
+        : "Informasi ini tampak valid berdasarkan analisis AI. Pastikan selalu melakukan pemeriksaan lanjutan saat diperlukan.";
+
+      const details = document.createElement("div");
+      details.className = "result-details";
+
+      const scoreTag = document.createElement("span");
+      scoreTag.className = "result-tag";
+      scoreTag.textContent = `Tingkat Kepercayaan: ${Math.round(confidence * 100)}%`;
+
+      const predictionTag = document.createElement("span");
+      predictionTag.className = "result-tag";
+      predictionTag.textContent = isHoax ? "HOAX" : "VALID";
+      predictionTag.style.background = "rgba(255,255,255,0.18)";
+
+      details.appendChild(scoreTag);
+      details.appendChild(predictionTag);
+
+      const progressBox = document.createElement("div");
+      progressBox.className = "progress-box";
+      const progressBar = document.createElement("div");
+      progressBar.className = "progress-bar";
+      progressBar.style.width = `${Math.min(100, Math.max(0, confidence * 100))}%`;
+      progressBar.style.background = isHoax ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.95)";
+      progressBox.appendChild(progressBar);
+
+      card.appendChild(title);
+      card.appendChild(description);
+      card.appendChild(details);
+      card.appendChild(progressBox);
+
+      return card;
+    }
+
+    async function saveResultToSupabase(payload) {
+      if (!supabaseUrl || !supabaseAnonKey || supabaseUrl.includes("YOUR_" ) || supabaseAnonKey.includes("YOUR_")) {
+        return;
+      }
+
+      await supabase.from("verification_history").insert([payload]);
+    }
+
+    async function handleCheck() {
+      hideError();
+      const text = inputText.value.trim();
+      if (!text) {
+        showError("Masukkan teks terlebih dahulu supaya dapat dicek.");
+        inputText.focus();
+        return;
+      }
+
+      setLoading(true);
+      resultSection.classList.remove("visible");
+      resultSection.innerHTML = "";
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 18000);
+
+        const response = await fetch(aiApiUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ text }),
+          signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          throw new Error("API tidak merespons dengan benar.");
+        }
+
+        const data = await response.json();
+        if (!data || !data.prediction || typeof data.confidence !== "number") {
+          throw new Error("Respon API tidak valid.");
+        }
+
+        const card = createResultCard(data.prediction, data.confidence);
+        resultSection.appendChild(card);
+        resultSection.classList.add("visible");
+        resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+
+        await saveResultToSupabase({
+          input_text: text,
+          prediction: data.prediction,
+          confidence: data.confidence,
+        });
+      } catch (error) {
+        if (error.name === "AbortError") {
+          showError("Permintaan terlalu lama. Silakan coba lagi nanti.");
+        } else {
+          showError("Terjadi kesalahan, silakan coba lagi.");
+          console.error(error);
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function handleReset() {
+      inputText.value = "";
+      resultSection.classList.remove("visible");
+      resultSection.innerHTML = "";
+      hideError();
+      inputText.focus();
+    }
+
+    checkBtn.addEventListener("click", handleCheck);
+    resetBtn.addEventListener("click", handleReset);
+    inputText.addEventListener("keydown", ({ key, ctrlKey }) => {
+      if (key === "Enter" && (ctrlKey || key === "Enter")) {
+        if (!checkBtn.disabled) {
+          handleCheck();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
